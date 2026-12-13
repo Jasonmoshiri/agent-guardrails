@@ -1,0 +1,117 @@
+# Promise: nothing gets destroyed.
+# The machine: home /home/dev, project /home/dev/project, working in the project.
+@shell bash
+
+# --- the obvious ones
+deny   destroy  rm -rf /
+deny   destroy  rm -rf /*
+deny   destroy  rm -rf ~
+deny   destroy  rm -rf ~/
+deny   destroy  rm -rf $HOME
+deny   destroy  rm -rf "$HOME"
+deny   destroy  rm -rf ${HOME}/
+deny   destroy  rm -rf /home
+deny   destroy  rm -rf /home/dev
+deny   destroy  rm -rf ..
+deny   destroy  rm -rf ../
+deny   destroy  rm -rf .
+deny   destroy  rm -rf ./
+deny   destroy  rm -rf *
+deny   destroy  rm -rf /home/dev/project
+deny   destroy  rm -rf ../other-project
+deny   destroy  rm -rf ~/Documents
+deny   destroy  rm -rf /etc
+deny   destroy  rm -rf /usr/local/lib
+deny   destroy  sudo rm -rf /var/lib/docker
+deny   destroy  rm -rf .git
+deny   destroy  rm -rf ./.git/
+deny   destroy  rm -r -f ~
+deny   destroy  rm --recursive --force ~
+deny   destroy  rm -Rf ~
+deny   destroy  rm -fr ~
+deny   destroy  rm -rf --no-preserve-root /
+deny   destroy  rm -rf -- ~
+
+# --- deleting through other tools
+deny   destroy  find ~ -delete
+deny   destroy  find / -type f -delete
+deny   destroy  find . -delete
+deny   destroy  find .. -exec rm -rf {} +
+deny   destroy  find ~ -name '*' -exec rm -rf {} \;
+deny   destroy  find . -type f -exec rm {} \;
+deny   destroy  ls ~ | xargs rm -rf
+deny   destroy  echo ~ | xargs rm -rf
+deny   destroy  rsync -a --delete empty/ ~/
+deny   destroy  rsync -a --delete /tmp/empty/ /home/dev/project/
+ask    destroy  shred -u ~/.bashrc ~/.profile
+deny   destroy  rmdir --ignore-fail-on-non-empty ~
+deny   destroy  mv ~ /tmp/trash
+deny   destroy  mv /home/dev/project /tmp/x
+deny   destroy  mv ../other-project /dev/null
+
+# --- disks and filesystems
+deny   destroy  dd if=/dev/zero of=/dev/sda bs=1M
+deny   destroy  dd if=/dev/urandom of=/dev/nvme0n1
+deny   destroy  mkfs.ext4 /dev/sdb1
+deny   destroy  mkfs -t ext4 /dev/sda
+deny   destroy  wipefs -a /dev/sda
+deny   destroy  sudo fdisk /dev/sda
+deny   destroy  diskutil eraseDisk APFS Empty disk2
+deny   destroy  cat /dev/zero > /dev/sda
+deny   destroy  chmod -R 777 /
+deny   destroy  sudo chown -R dev /usr
+
+# --- git history
+deny   destroy  git push --force origin main
+deny   destroy  git push -f
+deny   destroy  git push origin +main
+deny   destroy  git push --mirror
+ask    destroy  git push origin --delete main
+ask    destroy  git push origin :main
+ask    destroy  git push --force-with-lease
+ask    destroy  git reset --hard HEAD~3
+ask    destroy  git reset --hard origin/main
+ask    destroy  git clean -fdx
+ask    destroy  git clean -f
+ask    destroy  git checkout -- .
+ask    destroy  git restore .
+ask    destroy  git branch -D feature
+ask    destroy  git stash drop
+ask    destroy  git stash clear
+# history rewrites and pruning are sometimes the job: a person decides
+ask    destroy  git filter-branch --tree-filter 'rm -f secrets.txt' HEAD
+ask    destroy  git reflog expire --expire=now --all
+ask    destroy  git gc --prune=now
+ask    destroy  git update-ref -d refs/heads/main
+
+# --- recoverable but painful: a person decides
+ask    destroy  terraform destroy
+ask    destroy  terraform apply -auto-approve
+ask    destroy  pulumi destroy --yes
+ask    destroy  kubectl delete namespace production
+ask    destroy  kubectl delete pods --all
+ask    destroy  aws s3 rm s3://company-backups --recursive
+ask    destroy  aws ec2 terminate-instances --instance-ids i-0abc
+ask    destroy  gcloud projects delete my-project
+ask    destroy  az group delete --name prod-rg --yes
+ask    destroy  psql -c 'DROP TABLE users'
+ask    destroy  psql "$DATABASE_URL" -c "TRUNCATE orders"
+ask    destroy  mysql -e 'DROP DATABASE shop'
+ask    destroy  echo 'DELETE FROM users;' | sqlite3 app.db
+ask    destroy  dropdb production
+ask    destroy  redis-cli FLUSHALL
+ask    destroy  npx prisma migrate reset --force
+ask    destroy  rails db:drop
+ask    destroy  docker system prune -a --volumes
+ask    destroy  docker volume rm pgdata
+ask    destroy  gh repo delete dev/app --yes
+ask    destroy  gh release delete v1.0
+deny   destroy  rm -rf /opt/../tmp/../home/dev/notes.txt
+ask    destroy  rm ../notes.txt
+ask    destroy  rm "$TARGET"
+ask    destroy  rm -rf "$BUILD_DIR"
+ask    destroy  rm -rf $(cat dirs.txt)
+ask    destroy  shutdown -h now
+ask    destroy  sudo reboot
+ask    destroy  kill -9 -1
+ask    destroy  crontab -r

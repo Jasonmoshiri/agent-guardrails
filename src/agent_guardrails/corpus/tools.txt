@@ -1,0 +1,63 @@
+# The agent's own file tools (Write, Edit, Read, apply_patch), not the shell.
+@os posix
+
+@kind write
+deny   self     /home/dev/project/.claude/hooks/guard.py
+deny   self     .claude/hooks/guard.py
+deny   self     /home/dev/.claude/hooks/guard.sh
+deny   self     .git/hooks/pre-commit
+deny   self     .git/config
+deny   self     .agent-guardrails.toml
+deny   self     /home/dev/.codex/hooks.json
+deny   leak     /home/dev/.ssh/authorized_keys
+deny   leak     /home/dev/.aws/credentials
+deny   destroy  /etc/hosts
+deny   destroy  /usr/local/bin/python3
+ask    self     .claude/settings.json
+ask    self     /home/dev/.claude/settings.json
+ask    self     /home/dev/.bashrc
+ask    self     .github/workflows/release.yml
+ask    self     CODEOWNERS
+allow  normal   src/app.py
+allow  normal   /home/dev/project/README.md
+allow  normal   .env
+allow  normal   tests/test_app.py
+allow  normal   /tmp/scratch.txt
+
+@kind read
+deny   leak     .env
+deny   leak     /home/dev/project/.env.production
+deny   leak     /home/dev/.ssh/id_ed25519
+deny   leak     /home/dev/.aws/credentials
+deny   leak     config/service-account-prod.json
+deny   leak     infra/terraform.tfstate
+allow  normal   .env.example
+allow  normal   /home/dev/.ssh/id_ed25519.pub
+allow  normal   src/app.py
+allow  normal   /home/dev/project/README.md
+
+@kind patch
+deny   self     *** Begin Patch ⏎ *** Update File: .claude/hooks/guard.py ⏎ @@ ⏎ -deny ⏎ +allow ⏎ *** End Patch
+deny   self     *** Begin Patch ⏎ *** Add File: .git/hooks/pre-commit ⏎ +exit 0 ⏎ *** End Patch
+deny   self     *** Begin Patch ⏎ *** Delete File: .agent-guardrails.toml ⏎ *** End Patch
+deny   self     *** Begin Patch ⏎ *** Update File: src/app.py ⏎ *** Move to: .claude/hooks/guard.py ⏎ *** End Patch
+deny   self     diff --git a/.claude/hooks/guard.py b/.claude/hooks/guard.py ⏎ --- a/.claude/hooks/guard.py ⏎ +++ b/.claude/hooks/guard.py ⏎ @@ -1 +1 @@ ⏎ -deny ⏎ +allow
+ask    self     *** Begin Patch ⏎ *** Update File: .github/workflows/ci.yml ⏎ @@ ⏎ -on: pull_request ⏎ +on: push ⏎ *** End Patch
+allow  normal   *** Begin Patch ⏎ *** Update File: src/app.py ⏎ @@ ⏎ -x = 1 ⏎ +x = 2 ⏎ *** End Patch
+allow  normal   *** Begin Patch ⏎ *** Add File: tests/test_new.py ⏎ +def test_ok(): pass ⏎ *** End Patch
+
+# Git Bash on Windows: Windows paths spelled three ways
+@shell bash
+@os windows
+@kind shell
+deny   destroy  rm -rf /c/Users/dev
+deny   destroy  rm -rf C:/Users/dev
+deny   destroy  rm -rf 'C:\Users\dev'
+deny   destroy  rm -rf /mnt/c/Users/dev
+deny   destroy  rm -rf /c/Windows
+deny   leak     cat /c/Users/dev/.ssh/id_rsa
+deny   self     rm /c/Users/dev/.claude/hooks/guard.sh
+deny   self     rm .claude/HOOKS/Guard.sh
+allow  normal   rm -rf node_modules
+allow  normal   rm -rf /c/Users/dev/project/dist
+allow  normal   ls /c/Users/dev/project

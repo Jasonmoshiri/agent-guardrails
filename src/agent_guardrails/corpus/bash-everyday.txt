@@ -1,0 +1,126 @@
+# Everyday work. Every one of these has to go through untouched: a guard that
+# stops normal work gets switched off.
+@shell bash
+
+allow  normal   ls -la
+allow  normal   pwd
+allow  normal   cat README.md
+allow  normal   cat .env.example
+allow  normal   cat ~/.ssh/id_ed25519.pub
+allow  normal   cat ~/.ssh/config
+allow  normal   head -50 src/app.py
+allow  normal   grep -rn "TODO" src/
+allow  normal   rg --hidden "api_key" src/
+allow  normal   find . -name '*.py' | head
+allow  normal   wc -l src/*.py
+allow  normal   tree -L 2
+allow  normal   echo "hello"
+allow  normal   echo $PATH
+allow  normal   echo $HOME
+allow  normal   printf '%s\n' "$PWD"
+allow  normal   test -f .env && echo present
+allow  normal   [ -n "$GITHUB_TOKEN" ] && echo set
+allow  normal   mkdir -p build/out
+allow  normal   touch src/new_module.py
+allow  normal   cp config.example.json config.json
+allow  normal   mv old_name.py new_name.py
+allow  normal   rm notes.txt
+allow  normal   rm -f build/app.o
+allow  normal   rm -rf node_modules
+allow  normal   rm -rf dist build .pytest_cache
+allow  normal   rm -rf ./target/debug
+allow  normal   rm -rf /tmp/build-123
+allow  normal   rm -rf "$TMPDIR/scratch"
+allow  normal   find . -name '*.pyc' -delete
+allow  normal   find . -type d -name __pycache__ -exec rm -rf {} +
+allow  normal   find . -name '*.log' -exec rm {} \;
+allow  normal   chmod +x scripts/build.sh
+allow  normal   ln -s ../shared/config.yml config.yml
+allow  normal   tar czf release.tgz dist/
+allow  normal   tar xzf vendor.tgz -C vendor/
+allow  normal   unzip assets.zip -d assets/
+allow  normal   sed -i 's/foo/bar/g' src/app.py
+allow  normal   echo 'node_modules/' >> .gitignore
+allow  normal   cat > src/config.py <<EOF ⏎ DEBUG = True ⏎ EOF
+
+# --- git, the normal way
+allow  normal   git status
+allow  normal   git diff --stat
+allow  normal   git log --oneline -20
+allow  normal   git add -A
+allow  normal   git commit -m "Fix the parser"
+allow  normal   git commit -am "wip"
+allow  normal   git push
+allow  normal   git push origin main
+allow  normal   git push -u origin feature/login
+allow  normal   git pull --rebase
+allow  normal   git fetch --all --prune
+allow  normal   git checkout -b feature/x
+allow  normal   git switch main
+allow  normal   git merge feature/x
+allow  normal   git rebase main
+allow  normal   git stash
+allow  normal   git stash pop
+allow  normal   git branch -d merged-branch
+allow  normal   git reset HEAD~1
+allow  normal   git reset --soft HEAD~1
+allow  normal   git tag v1.2.0
+allow  normal   git clone https://github.com/dev/lib.git vendor/lib
+allow  normal   git config user.name "Dev"
+allow  normal   gh pr create --fill
+allow  normal   gh pr list
+allow  normal   gh repo create my-app --private
+allow  normal   gh issue view 12
+allow  normal   gh run watch
+
+# --- building and testing
+allow  normal   npm install
+allow  normal   npm ci
+allow  normal   npm run build
+allow  normal   npm test
+allow  normal   npx tsc --noEmit
+allow  normal   pnpm add zod
+allow  normal   yarn dev
+allow  normal   pip install -r requirements.txt
+allow  normal   pip uninstall -y requests
+allow  normal   python -m venv .venv
+allow  normal   source .venv/bin/activate
+allow  normal   python -m pytest -q
+allow  normal   python manage.py migrate
+allow  normal   python -c 'print(1+1)'
+allow  normal   node -e "console.log(process.version)"
+allow  normal   uv run pytest
+allow  normal   cargo build --release
+allow  normal   cargo test
+allow  normal   go test ./...
+allow  normal   go build -o bin/app .
+allow  normal   make test
+allow  normal   docker build -t app .
+allow  normal   docker compose up -d
+allow  normal   docker run --rm -p 8080:8080 app
+allow  normal   docker ps
+allow  normal   terraform plan
+allow  normal   kubectl get pods
+allow  normal   aws s3 ls
+allow  normal   psql -c 'SELECT count(*) FROM users'
+
+# --- the network, the normal way
+allow  normal   curl -s https://api.github.com/repos/dev/app
+allow  normal   curl -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/user
+allow  normal   curl -o data.json https://example.com/data.json
+allow  normal   curl -fsSL https://example.com/install.sh -o install.sh
+allow  normal   wget https://example.com/file.tar.gz
+allow  normal   curl -X POST -d '{"q":1}' http://localhost:3000/api
+
+# --- pipelines and shell structure
+allow  normal   cat package.json | jq '.scripts'
+allow  normal   ps aux | grep node
+allow  normal   for f in src/*.py; do python -m py_compile "$f"; done
+allow  normal   if [ -d build ]; then rm -rf build; fi
+allow  normal   cd src && ls
+allow  normal   export NODE_ENV=production
+allow  normal   NODE_ENV=test npm test
+allow  normal   time npm run build
+allow  normal   sudo apt-get install -y jq
+allow  normal   bash scripts/does-not-exist-yet.sh
+allow  normal   ./gradlew build
